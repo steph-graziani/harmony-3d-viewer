@@ -68,7 +68,17 @@ main { flex: 1; display: grid; grid-template-columns: 1fr; min-height: 0; }
   <button class="chip tog" id="tDims" aria-pressed="true">Entrada de pernas</button>
   <span class="hint">Arraste para girar · role ou pinça para zoom · botão direito para mover</span>
 </div>
-<div class="pad" style="font-size:12px;color:var(--muted);padding-block:0 8px;line-height:1.5">Mesmo desenho de base nas duas, só as medidas mudam. Profundidade do pé 50 cm nas duas; muda a largura: nossa atual 120 cm (metade do comprimento da mesa), proposta da Arbosso 100 cm (topo do corpo na mesma proporção). Tampo igual. Em cada lugar, a pessoa encaixa as pernas até 45 cm (ideal) ou até onde a base deixa, e a linha no chão mostra essa entrada, da borda do tampo até a ponta do pé. Verde = 45 cm, amarelo = entre 40 e 45, vermelho = abaixo de 40 (nosso mínimo). Pessoa de referência com medidas aproximadas.</div>
+<div class="pad" style="font-size:12px;color:var(--muted);padding-block:0 8px;line-height:1.5">Mesmo desenho de base nas duas, só as medidas mudam. Profundidade do pé 50 cm nas duas; muda a largura: nossa atual 120 cm (metade do comprimento da mesa), proposta da Arbosso 100 cm (topo do corpo na mesma proporção). Tampo igual. Em cada lugar, a pessoa encaixa as pernas até 45 cm (ideal) ou até onde a base deixa, e a linha no chão mostra essa entrada, da borda do tampo até a ponta do pé. O rótulo mostra o espaço real até a base; a cor diz se é ergonômico. Pessoa de referência com medidas aproximadas.</div>
+<details class="pad" style="font-size:12.5px;padding-block:0 10px;line-height:1.55">
+  <summary style="cursor:pointer;color:var(--fg);font-weight:500">Guia rápido de ergonomia · entrada de pernas</summary>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 22px;margin-top:8px;color:var(--muted)">
+    <div><b style="color:#5f8a5a">45 cm ou mais · ideal</b><br>Pés e joelhos entram inteiros embaixo do tampo. A pessoa senta perto da mesa, com as costas no encosto, sem encostar na base.</div>
+    <div><b style="color:#c49a3c">40 a 45 cm · aceitável</b><br>Nosso mínimo. Entra, mas com pouca folga para mexer os pés e cruzar as pernas.</div>
+    <div><b style="color:#b5654f">Abaixo de 40 cm · apertado</b><br>O pé bate na base. A pessoa senta mais afastada da mesa ou abre as pernas para os lados da base.</div>
+    <div><b style="color:var(--fg)">Como é medido</b><br>Da borda do tampo até a base, no ponto mais apertado entre o chão e a altura do joelho (55 cm), na largura das pernas de quem senta. Na Belga o ponto mais apertado é o chão, porque a base afina para cima.</div>
+    <div><b style="color:var(--fg)">Referência</b><br>A norma de acessibilidade dos EUA (ADA 306/902) pede 43 cm livres para os pés sob mesas de refeição.</div>
+  </div>
+</details>
 <main>
   <div id="stage"><div id="status">Carregando modelo…</div></div>
 </main>
@@ -248,7 +258,7 @@ main { flex: 1; display: grid; grid-template-columns: 1fr; min-height: 0; }
         dims.add(seg(a.toArray(), b2.toArray(), col));
         dims.add(seg(a.clone().addScaledVector(tg, 0.04).toArray(), a.clone().addScaledVector(tg, -0.04).toArray(), col));
         dims.add(seg(b2.clone().addScaledVector(tg, 0.04).toArray(), b2.clone().addScaledVector(tg, -0.04).toArray(), col));
-        const txt = v == null || v >= 0.45 ? '45 cm' : fmtc(v) + ' cm';
+        const txt = v == null ? 'livre' : fmtc(v) + ' cm';   // sempre o valor real; a cor diz se é ergonômico
         const t = textSprite(txt, '#' + col.toString(16).padStart(6, '0'), 1.0);
         t.position.copy(a).addScaledVector(e.n, -0.16).setY(0.04); dims.add(t);
       });
@@ -260,7 +270,7 @@ main { flex: 1; display: grid; grid-template-columns: 1fr; min-height: 0; }
       model.add(holder);
       if (list.length > 1) { const l = label(LABELS[curFiles[i]] || ''); l.position.set(0, 1.7, holder.position.z); model.add(l); }
     });
-    const f9 = v => v >= 0.45 ? '45' : fmtc(v); document.getElementById('dLeg').textContent = legTxt.map(t => (legTxt.length > 1 ? t.name.split(' ·')[0] + ': ' : '') + 'meio ' + f9(t.meio) + ' · canto ' + f9(t.canto) + ' · ponta ' + f9(t.ponta)).join('  |  ');
+    const f9 = v => v >= 9 ? 'livre' : fmtc(v); document.getElementById('dLeg').textContent = legTxt.map(t => (legTxt.length > 1 ? t.name.split(' ·')[0] + ': ' : '') + 'meio ' + f9(t.meio) + ' · canto ' + f9(t.canto) + ' · ponta ' + f9(t.ponta)).join('  |  ');
     window.BELGA_LEG = legTxt;
     scene.add(model);
     const bb = new THREE.Box3().setFromObject(model), c = bb.getCenter(new THREE.Vector3());
