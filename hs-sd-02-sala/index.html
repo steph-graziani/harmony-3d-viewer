@@ -148,6 +148,7 @@ const CONFIG = {
   const rug = new THREE.Mesh(new THREE.BoxGeometry(R.rug.w, 0.008, R.rug.d), matRug);
   rug.position.set(R.rug.x, 0.004, R.rug.z); rug.receiveShadow = true; scene.add(rug);
   const roomMats = [matFloor, matWall, matRug, matBase];
+  roomMats.forEach(m => m.color.convertSRGBToLinear());  // cores em hex = sRGB (como no Max/Canva)
 
   function applyTheme() { scene.background = new THREE.Color(css('--stage')); }
   applyTheme();
