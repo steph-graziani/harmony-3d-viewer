@@ -201,15 +201,15 @@ const CONFIG = {
 
   // ---- vistas
   const VIEWS = {
-    left:  { dir: new THREE.Vector3(-0.35, 0.38, 0.86) },
-    right: { dir: new THREE.Vector3(0.35, 0.38, 0.86) },
+    left:  { dir: new THREE.Vector3(-0.15, 0.36, 0.92) },
+    right: { dir: new THREE.Vector3(0.15, 0.36, 0.92) },
     room:  { dir: new THREE.Vector3(0.22, 0.42, 0.88) }
   };
   function sphereFor(v) {
     if (v === 'room') { const b = sofaBox.clone().union(new THREE.Box3().setFromObject(placed.left)).union(new THREE.Box3().setFromObject(placed.right)); b.expandByScalar(0.25); return b.getBoundingSphere(new THREE.Sphere()); }
     const s = slot(v), side = v === 'left' ? 1 : -1;
     const b = new THREE.Box3().setFromObject(placed[v]);
-    b.expandByPoint(new THREE.Vector3(s.x + side * 0.9, 1.0, s.z + 0.5)).expandByPoint(new THREE.Vector3(s.x - side * 0.3, 0, s.z - 0.5));
+    b.expandByPoint(new THREE.Vector3(s.x + side * 0.55, 0.8, s.z + 0.3)).expandByPoint(new THREE.Vector3(s.x - side * 0.2, 0, s.z - 0.3));
     return b.getBoundingSphere(new THREE.Sphere());
   }
   function goal(v) {
