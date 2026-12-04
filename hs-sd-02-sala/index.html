@@ -147,7 +147,7 @@ const CONFIG = {
   const matBase = new THREE.MeshStandardMaterial({ color: 0xf2ede6, roughness: 0.8 });
   const roomMats = [matFloor, matWall, matRug, matBase];
   roomMats.forEach(m => m.color.convertSRGBToLinear());  // cores em hex = sRGB (como no Max/Canva)
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(R.w, R.d), matFloor);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(R.w + 6, R.d + 6), matFloor);  // piso passa das paredes (vista de fora nao mostra o vazio)
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.001, R.back + R.d / 2); floor.receiveShadow = true; scene.add(floor);
   const walls = [];
   function wall(w, x, z, ry, nrm) {
@@ -160,6 +160,7 @@ const CONFIG = {
   wall(R.w, 0, R.back, 0, new THREE.Vector3(0, 0, 1));
   wall(R.d, -R.w / 2, R.back + R.d / 2, Math.PI / 2, new THREE.Vector3(1, 0, 0));
   wall(R.d, R.w / 2, R.back + R.d / 2, -Math.PI / 2, new THREE.Vector3(-1, 0, 0));
+  wall(R.w, 0, R.back + R.d, Math.PI, new THREE.Vector3(0, 0, -1));   // 4a parede (frente)
   const rug = new THREE.Mesh(new THREE.BoxGeometry(R.rug.w, 0.008, R.rug.d), matRug);
   rug.position.set(R.rug.x, 0.004, R.rug.z); rug.receiveShadow = true; scene.add(rug);
 
@@ -223,7 +224,7 @@ const CONFIG = {
     sofa:    { dir: new THREE.Vector3(0.15, 0.36, 0.92) },
     between: { dir: new THREE.Vector3(0.22, 0.34, -0.92) },
     room:    { dir: new THREE.Vector3(0.62, 0.62, 0.48) },
-    compare: { dir: new THREE.Vector3(0.0, 0.30, 1.0) }
+    compare: { dir: new THREE.Vector3(0.0, 0.42, 1.0) }
   };
   function sphereFor(v) {
     const b = new THREE.Box3();
