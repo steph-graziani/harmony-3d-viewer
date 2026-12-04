@@ -107,7 +107,7 @@ const CONFIG = {
   const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.85;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.66;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   stage.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
@@ -124,14 +124,14 @@ const CONFIG = {
   sun.shadow.radius = 5; sun.shadow.bias = -0.0004; scene.add(sun);
   const fill = new THREE.DirectionalLight(0xeef2ff, 0.38); fill.position.set(3.0, 1.4, 2.4); scene.add(fill);
   const rim = new THREE.DirectionalLight(0xffffff, 0.6); rim.position.set(0.4, 2.2, -3.0); scene.add(rim);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x6f675c, 0.25));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x6f675c, 0.18));
 
   // ---- sala: piso, paredes (somem quando a camera passa para tras delas), tapete
   const R = CONFIG.room3d;
-  const matFloor = new THREE.MeshStandardMaterial({ color: 0xc9b597, roughness: 0.62 });
-  const matWall = new THREE.MeshStandardMaterial({ color: 0xefe9e0, roughness: 0.95 });
-  const matRug = new THREE.MeshStandardMaterial({ color: 0xdcd2c3, roughness: 1 });
-  const matBase = new THREE.MeshStandardMaterial({ color: 0xe6dfd4, roughness: 0.8 });
+  const matFloor = new THREE.MeshStandardMaterial({ color: 0x8f7458, roughness: 0.55 });
+  const matWall = new THREE.MeshStandardMaterial({ color: 0xd9cfc0, roughness: 0.95 });
+  const matRug = new THREE.MeshStandardMaterial({ color: 0xcbbfad, roughness: 1 });
+  const matBase = new THREE.MeshStandardMaterial({ color: 0xf2ede6, roughness: 0.8 });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(R.w, R.d), matFloor);
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.001, R.back + R.d / 2); floor.receiveShadow = true; scene.add(floor);
   const walls = [];
@@ -172,7 +172,7 @@ const CONFIG = {
       if (!o.isMesh) return;
       o.castShadow = true; o.receiveShadow = true;
       const m = o.material; m.side = THREE.DoubleSide; m.envMapIntensity = 0.42;
-      if (isProduct && CONFIG.glass.includes(m.name)) { m.transparent = true; m.opacity = 0.62; m.roughness = 0.08; m.metalness = 0; m.depthWrite = false; o.castShadow = true; o.renderOrder = 2; }
+      if (isProduct && CONFIG.glass.includes(m.name)) { m.transparent = true; m.opacity = 0.5; m.roughness = 0.05; m.metalness = 0; m.depthWrite = false; o.castShadow = true; o.renderOrder = 2; }
     });
   }
 
