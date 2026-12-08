@@ -131,8 +131,8 @@ main { flex: 1; display: grid; grid-template-columns: 1fr; min-height: 0; }
       camera.position.set(0, 0.43, 0.25 + dist); controls.target.copy(c);
     } else {
       const i = +v, x = (i - 1) * GAP;
-      const c = new THREE.Vector3(x + 0.12, 0.425, 0.25);
-      camera.position.set(x + 0.26, 0.47, 0.25 + 0.34); controls.target.copy(c);
+      const c = new THREE.Vector3(x + 0.05, 0.42, 0.21);
+      camera.position.set(x + 0.13, 0.445, 0.21 + 0.17); controls.target.copy(c);
     }
     controls.update();
     document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v) ? 'true' : 'false'));
