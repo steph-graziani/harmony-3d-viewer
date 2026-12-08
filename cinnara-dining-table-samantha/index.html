@@ -160,7 +160,8 @@ main { flex: 1; display: grid; grid-template-columns: 1fr; min-height: 0; }
   function sel() {
     const fin = document.querySelector('.chip[data-fin][aria-pressed="true"]').dataset.fin;
     const wb = document.querySelector('.chip[data-w][aria-pressed="true"]');
-    const m = fin === 'Marble', w = +wb.dataset.cm + (m ? 1 : 0), d = m ? 121 : 120, h = m ? 76.0 : 74.4;
+    // medida = undertop de madeira (o marmore passa 5 mm em cada lado e nao entra na medida; Steph 08/12)
+    const m = fin === 'Marble', w = +wb.dataset.cm, d = 120, h = m ? 76.0 : 74.4;
     window.CUR_TOP = w.toFixed(1).replace('.', ',') + ' × ' + d.toFixed(1).replace('.', ',') + ' cm (' + inch(w) + '" × ' + inch(d) + '")';
     document.getElementById('dTop').textContent = window.CUR_TOP;
     document.getElementById('dHn').textContent = h.toFixed(1).replace('.', ',') + ' cm (' + inch(h) + '")';
