@@ -71,7 +71,7 @@ main { flex: 1; display: grid; grid-template-columns: 1fr; min-height: 0; }
 (function () {
   const stage = document.getElementById('stage'), status = document.getElementById('status');
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.82; 
@@ -80,9 +80,9 @@ main { flex: 1; display: grid; grid-template-columns: 1fr; min-height: 0; }
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 80);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.001, 1e6);
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true; controls.addEventListener('start', () => { touched = true; }); controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 0.4; controls.maxDistance = 20;
+  controls.enableDamping = true; controls.addEventListener('start', () => { touched = true; }); controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 0.02; controls.maxDistance = Infinity;
   const sun = new THREE.DirectionalLight(0xfff6ea, 1.55); sun.position.set(-1.1, 4.4, 1.5); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 8 });
   sun.shadow.radius = 6; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; scene.add(sun);
@@ -90,7 +90,7 @@ main { flex: 1; display: grid; grid-template-columns: 1fr; min-height: 0; }
   const fill = new THREE.DirectionalLight(0xeef2ff, 0.38); fill.position.set(2.6, 1.2, 1.4); scene.add(fill);
   const rim = new THREE.DirectionalLight(0xffffff, 0.95); rim.position.set(0.4, 1.6, -3.0); scene.add(rim);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x6f675c, 0.22));
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ opacity: 0.28 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.28 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
   function applyTheme() { scene.background = new THREE.Color(css('--stage')); }
@@ -105,7 +105,7 @@ main { flex: 1; display: grid; grid-template-columns: 1fr; min-height: 0; }
     const dist = Math.max(fitR / Math.sin(fov / 2) * 0.8, fitR / Math.sin(hfov / 2) * (camera.aspect < 1 ? 1.12 : 1.0));
     const dir = new THREE.Vector3(0.62, 0.34, 0.7).normalize();
     camera.position.copy(fitC).addScaledVector(dir, dist); controls.target.copy(fitC);
-    controls.minDistance = fitR * 0.8; controls.maxDistance = dist * 4; controls.update();
+    controls.update();
   }
   function pbox(root) { root.updateMatrixWorld(true); const b = new THREE.Box3(), v = new THREE.Vector3(); root.traverse(o => { if (!o.isMesh) return; const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); b.expandByPoint(v); } }); return b; }
   function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (!touched) frame(); }
@@ -154,6 +154,19 @@ main { flex: 1; display: grid; grid-template-columns: 1fr; min-height: 0; }
     document.getElementById('dHn').textContent = b.dataset.h; load(b.dataset.file);
   }));
   load('riva_rect_71x35x13.glb');
+  // ZOOM INFINITO (padrao Harmony 03/12): sem limite para afastar; ao chegar perto do alvo, o alvo anda junto e a camera atravessa
+  const el = renderer.domElement;
+  function push(amount) {
+    const d = camera.position.distanceTo(controls.target);
+    if (d > 0.12) return;
+    const dir = controls.target.clone().sub(camera.position).normalize();
+    const step = Math.max(0.01, amount);
+    controls.target.addScaledVector(dir, step); camera.position.addScaledVector(dir, step);
+  }
+  el.addEventListener('wheel', e => { if (e.deltaY < 0) push(Math.min(Math.abs(e.deltaY), 200) / 2000); }, { passive: true });
+  let pinch = 0;
+  el.addEventListener('touchstart', e => { if (e.touches.length === 2) pinch = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY); }, { passive: true });
+  el.addEventListener('touchmove', e => { if (e.touches.length !== 2) return; const p = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY); if (p > pinch) push((p - pinch) / 800); pinch = p; }, { passive: true });
   (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
 })();
 </script>
