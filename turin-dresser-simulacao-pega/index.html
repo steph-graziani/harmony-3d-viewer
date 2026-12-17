@@ -161,10 +161,10 @@ aside h2 { font-family: var(--display); font-weight: 400; font-size: 22px; margi
     } else {
       const i = +v, x = (i - 1) * GAP;
       const c = new THREE.Vector3(x, 0.5, 0.25);
-      camera.position.set(x - 0.32, 0.72, 0.25 + 0.62); controls.target.copy(c);
+      camera.position.set(x - 0.5, 0.88, 0.25 + 1.05); controls.target.copy(c);
     }
     controls.update();
-    document.querySelectorAll('.note').forEach(n => n.classList.toggle('on', n.dataset.n === String(v)));
+    document.querySelectorAll('.note').forEach(n => { const on = n.dataset.n === String(v); n.classList.toggle('on', on); if (on) n.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
     document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v) ? 'true' : 'false'));
   }
   function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (!touched) setView(view); }
