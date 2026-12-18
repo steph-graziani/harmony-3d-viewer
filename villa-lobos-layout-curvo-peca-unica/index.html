@@ -67,7 +67,7 @@ table.m td:last-child { text-align: right; font-variant-numeric: tabular-nums; w
 </head><body>
 <header class="pad">
   <div>
-    <div class="eyebrow">Harmony · Villa Lobos · project layout · option 2</div>
+    <div class="eyebrow">Harmony · Villa Lobos · project layout</div>
     <h1>Villa Lobos: curved sofas facing each other</h1>
   </div>
   <div class="spec">
@@ -182,7 +182,6 @@ table.m td:last-child { text-align: right; font-variant-numeric: tabular-nums; w
         const m = g.scene;
         m.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true;
           (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { mt.side = THREE.DoubleSide; mt.envMapIntensity = 0.42; }); });
-        // GLB em coordenadas do .max (cm): x - 1100 cm = coordenada do desenho
         m.position.x -= 11.0;
         const bb = new THREE.Box3().setFromObject(m); m.position.y -= bb.min.y;
         models[k] = m; scene.add(m); showOpt();
@@ -191,27 +190,6 @@ table.m td:last-child { text-align: right; font-variant-numeric: tabular-nums; w
     }).catch(() => { status.textContent = 'Could not load the model.'; });
   });
   document.querySelectorAll('.chip[data-o]').forEach(b => b.addEventListener('click', () => { opt = b.dataset.o; showOpt(); }));
-
-  document.querySelectorAll('.chip[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c ? 'true' : 'false'));
-  }
-  function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (!touched) setCam(cam); }
-  new ResizeObserver(resize).observe(stage);
-
-  const loader = new THREE.GLTFLoader();
-  const emb = window.GLB_EMBED && window.GLB_EMBED[FILE];
-  (emb ? Promise.resolve({ glb_base64: emb }) : fetch(FILE + '.json?v=' + VER).then(r => r.json())).then(d => {
-    const bin = atob(d.glb_base64), buf = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-    loader.parse(buf.buffer, '', g => {
-      const m = g.scene;
-      m.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true;
-        (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { mt.side = THREE.DoubleSide; mt.envMapIntensity = 0.42; }); });
-      // GLB em coordenadas do .max (cm): x - 1100 cm = coordenada do desenho
-      m.position.x -= 11.0;
-      const bb = new THREE.Box3().setFromObject(m); m.position.y -= bb.min.y;
-      scene.add(m); status.hidden = true; resize();
-    }, () => { status.textContent = 'Could not load the model.'; });
-  }).catch(() => { status.textContent = 'Could not load the model.'; });
 
   document.querySelectorAll('.chip[data-c]').forEach(b => b.addEventListener('click', () => setCam(b.dataset.c)));
   document.querySelectorAll('.chip[data-t]').forEach(b => b.addEventListener('click', () => {
